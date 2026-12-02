@@ -13,7 +13,7 @@ on a real WordPress site.
 | [`redirect-verify/`](redirect-verify) | A command-line checker for a redirect map: redirects, retired pages (410) and unchanged URLs. Reads the Redirection plugin's import file directly. | 25 tests against a fake site, one per way a redirect map goes wrong. 9 more against the real Redirection plugin with a 900-rule map. |
 | [`plugin/lead-bridge/`](plugin/lead-bridge) | A WordPress plugin that writes partial and completed form entries to an outside CRM database as a single record. | 22 tests on real WordPress with the CRM on a separate database and its own restricted login. |
 
-All 56 tests pass locally on WordPress 6.8, PHP 8.3, MariaDB 10.11 and Redirection 5.10.1.
+All 56 tests pass in CI on WordPress 6.8 and on the latest WordPress release, with PHP 8.3, MariaDB 10.11 and the current Redirection plugin.
 
 ## What building it turned up
 
@@ -141,8 +141,6 @@ pages and 120 unchanged URLs.
   that gap completely needs one extra column on the CRM table.
 - The checker tests one site at a time and does not crawl. It verifies the map
   you give it.
-- The CI workflow in this repository has been written but had not yet run on
-  GitHub when this was first published.
 
 ## Licence
 
