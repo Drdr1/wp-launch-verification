@@ -19,7 +19,8 @@ SITE_URL="${SITE_URL:-http://127.0.0.1:8088}"
 HOST="${DB_HOST%%:*}"; PORT="${DB_HOST##*:}"
 
 sql() { mysql -h"$HOST" -P"$PORT" -uroot ${DB_ROOT_PW:+-p"$DB_ROOT_PW"} "$@"; }
-wp()  { $WP_CLI --allow-root --path="$WP_DIR" "$@"; }
+# Not named "wp": with the default WP_CLI=wp the function would call itself.
+wpc() { $WP_CLI --allow-root --path="$WP_DIR" "$@"; }
 
 # 1. Two databases, as on the real project: the site's own, and the CRM on "another server".
 sql <<SQL
@@ -43,9 +44,9 @@ rm -rf "$WP_DIR"; mkdir -p "$WP_DIR"
 if [ -n "${WP_CORE_SRC:-}" ]; then
   cp -r "$WP_CORE_SRC"/. "$WP_DIR"/; rm -rf "$WP_DIR/.git"
 else
-  wp core download --version="${WP_VERSION:-latest}" --quiet
+  wpc core download --version="${WP_VERSION:-latest}" --quiet
 fi
-wp config create --dbname=wp_site --dbuser=wp_site --dbpass=wp_site_pw --dbhost="$DB_HOST" --skip-check --quiet --extra-php <<PHP
+wpc config create --dbname=wp_site --dbuser=wp_site --dbpass=wp_site_pw --dbhost="$DB_HOST" --skip-check --quiet --extra-php <<PHP
 define( 'LEAD_BRIDGE_CRM_HOST', '$DB_HOST' );
 define( 'LEAD_BRIDGE_CRM_NAME', 'crm' );
 define( 'LEAD_BRIDGE_CRM_USER', 'crm_writer' );
@@ -54,8 +55,8 @@ define( 'LEAD_BRIDGE_ADMIN_EMAIL', 'inquiries@example.test' );
 define( 'DISABLE_WP_CRON', true );
 define( 'WP_ENVIRONMENT_TYPE', 'local' );
 PHP
-wp core install --url="$SITE_URL" --title="Launch lab" --admin_user=admin --admin_password=admin_pw --admin_email=admin@example.test --skip-email --quiet
-wp rewrite structure '/%postname%/' --quiet
+wpc core install --url="$SITE_URL" --title="Launch lab" --admin_user=admin --admin_password=admin_pw --admin_email=admin@example.test --skip-email --quiet
+wpc rewrite structure '/%postname%/' --quiet
 
 # 3. Plugins: ours (symlinked, so edits are live) and Redirection.
 ln -sfn "$ROOT/plugin/lead-bridge" "$WP_DIR/wp-content/plugins/lead-bridge"
@@ -66,14 +67,14 @@ else
 fi
 mkdir -p "$WP_DIR/wp-content/mu-plugins"
 cp "$ROOT/tests/e2e/mu-plugins/"*.php "$WP_DIR/wp-content/mu-plugins/"
-wp plugin activate lead-bridge redirection --quiet
-wp redirection database install >/dev/null
+wpc plugin activate lead-bridge redirection --quiet
+wpc redirection database install >/dev/null
 # Redirection's default matches the query string exactly, so an old URL that
 # arrives with a tracking parameter (?utm_source=...) misses its rule and 404s.
 # "pass" ignores extra parameters and carries them to the target.
-wp option patch update redirection_options flag_query pass --quiet
+wpc option patch update redirection_options flag_query pass --quiet
 
 # 4. Pages the tests need.
-wp post create --post_type=page --post_status=publish --post_title="Contact"   --post_name=contact   --post_content='[lead_bridge_form form="contact"]' --quiet
-wp post create --post_type=page --post_status=publish --post_title="Thank you" --post_name=thank-you --post_content='[lead_bridge_thanks]' --quiet
+wpc post create --post_type=page --post_status=publish --post_title="Contact"   --post_name=contact   --post_content='[lead_bridge_form form="contact"]' --quiet
+wpc post create --post_type=page --post_status=publish --post_title="Thank you" --post_name=thank-you --post_content='[lead_bridge_thanks]' --quiet
 echo "site ready at $SITE_URL ($WP_DIR)"
