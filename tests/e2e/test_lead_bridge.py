@@ -269,7 +269,7 @@ def test_lead_event_does_not_fire_from_an_old_link():
 def test_form_page_renders_fields_honeypot_and_script():
     status, html = http("GET", "/contact/")
     assert status == 200
-    html = html.replace("\\/", "/")   # WordPress versions differ on escaping slashes in inline JSON
+    html = html.replace("\\/", "/")  # WordPress versions differ on escaping slashes in inline JSON
     for needle in ('class="lead-bridge-form"', 'name="email"', 'name="website_url"', 'aria-hidden="true"', "assets/lead-bridge.js", "/wp-json/lead-bridge/v1"):
         assert needle in html, needle
     assert "crm_writer" not in html and "LEAD_BRIDGE_CRM" not in html, "no CRM credentials in the page"
