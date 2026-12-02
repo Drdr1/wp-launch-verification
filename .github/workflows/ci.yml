@@ -42,8 +42,12 @@ jobs:
         with:
           php-version: "8.3"
           extensions: mysqli
-          tools: wp-cli
           coverage: none
+      - name: Install wp-cli (pinned release)
+        run: |
+          curl -fsSL --retry 3 -o wp-cli.phar https://github.com/wp-cli/wp-cli/releases/download/v2.11.0/wp-cli-2.11.0.phar
+          chmod +x wp-cli.phar && sudo mv wp-cli.phar /usr/local/bin/wp
+          wp --version
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
