@@ -1,0 +1,7 @@
+.wp/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+report.json
+report.csv
